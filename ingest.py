@@ -6,12 +6,10 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_pinecone import PineconeEmbeddings
 from langchain_community.retrievers import PineconeHybridSearchRetriever
 
-
-
-from dotenv import load_dotenv
-
-# Load variables from .env file into the system environment
-load_dotenv()
+# =====================================================================
+# 1. DEFINE STRATEGIC ENVIRONMENT & CONFIGURATIONS
+# =====================================================================
+os.environ["PINECONE_API_KEY"] = "" 
 
 # Defining target identities for the brand-new hybrid index structure
 NEW_INDEX_NAME = "portfolio-hybrid"

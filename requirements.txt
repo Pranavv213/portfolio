@@ -1,0 +1,20 @@
+# Web Framework & Server
+fastapi
+uvicorn
+pydantic
+python-dotenv
+
+# LangChain Orchestration
+langchain
+langchain-core
+langchain-text-splitters
+langchain-community
+
+# Document Processors
+pypdf
+
+# Vector Database & Model Integrations
+pinecone
+pinecone-text
+langchain-pinecone
+langchain-google-genai

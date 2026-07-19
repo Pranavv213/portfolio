@@ -21,10 +21,9 @@ from langchain_core.runnables import RunnablePassthrough
 # =====================================================================
 # Replace or ensure these environment variables are set in your OS/IDE
 
-from dotenv import load_dotenv
-
-# Load variables from .env file into the system environment
-load_dotenv()
+os.environ["PINECONE_API_KEY"] = ""
+os.environ["GOOGLE_API_KEY"] = ""
+os.environ["GOOGLE_CSE_ID"] = "" 
 
 
 PINECONE_API_KEY = os.environ.get("PINECONE_API_KEY")
