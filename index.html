@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pranav Verma | AI Portfolio Agent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f1013;
+            --container-bg: #13151a;
+            --input-bg: #1e2026;
+            --text-primary: #e3e2e6;
+            --text-secondary: #9aa0a6;
+            --gemini-gradient: linear-gradient(70deg, #4285f4, #9b72cb, #d96570, #f4b400);
+            --border-subtle: #2d2f34;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Google Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 850px;
+            height: 90vh;
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Header Setup */
+        .chat-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gemini-sparkle {
+            font-size: 24px;
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .chat-header h1 {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* Message Display Window */
+        .chat-window {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Interactive Welcome Screen */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-top: 40px;
+            gap: 12px;
+        }
+
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 500;
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 24px;
+        }
+
+        /* Query Chips Panel */
+        .chips-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .suggestion-chip {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-subtle);
+            padding: 16px;
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .suggestion-chip:hover {
+            border-color: #4285f4;
+            background-color: #242730;
+            transform: translateY(-2px);
+        }
+
+        /* Chat Log Bubbles */
+        .message-row {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .message-row.user {
+            align-items: flex-end;
+        }
+
+        .message-row.ai {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 14px 20px;
+            border-radius: 18px;
+            font-size: 1rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .user .message-bubble {
+            background-color: #2b394a;
+            color: var(--text-primary);
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai .message-bubble {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding-left: 0;
+        }
+
+        .sender-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        /* Gemini Shimmer Wave Loader */
+        .gemini-loader {
+            display: none;
+            align-self: flex-start;
+            width: 100%;
+            max-width: 70%;
+            margin-top: 8px;
+        }
+
+        .shimmer-line {
+            height: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            background: linear-gradient(to right, #1e2026 30%, #333945 50%, #1e2026 70%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+        }
+        .shimmer-line.short { width: 60%; }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Input Toolbar Bar */
+        .input-area {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            background-color: var(--container-bg);
+        }
+
+        .input-wrapper {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            padding: 6px 16px 6px 20px;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #9b72cb;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            padding: 10px 0;
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #4285f4;
+            font-size: 1.4rem;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Top Title Bar -->
+        <div class="chat-header">
+            <span class="gemini-sparkle">✦</span>
+            <h1>Pranav Verma Portfolio Agent</h1>
+        </div>
+
+        <!-- Scrollable Dialogue Log -->
+        <div class="chat-window" id="chatWindow">
+            
+            <!-- Default Welcome Display Context -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-title">Hello, I am Pranav's Personal Assistant</div>
+                <div class="welcome-subtitle">Ask anything about Pranav</div>
+                
+                <div class="chips-grid">
+                    <button class="suggestion-chip" onclick="fillAndSend('What are the skills of Pranav?')">
+                        ✦ What are the skills of Pranav?
+                    </button>
+                    <button class="suggestion-chip" onclick="fillAndSend('What are the experiences of Pranav?')">
+                        ✦ What are the experiences of Pranav?
+                    </button>
+                    <button class="suggestion-chip" onclick="fillAndSend('What certifications does Pranav have?')">
+                        ✦ What certifications does Pranav have?
+                    </button>
+                    <button class="suggestion-chip" onclick="fillAndSend('Tell me about Pranav\'s projects.')">
+                        ✦ Tell me about Pranav's projects.
+                    </button>
+                </div>
+            </div>
+
+            <!-- Animated Loader Wrapper -->
+            <div class="gemini-loader" id="geminiLoader">
+                <div class="sender-label">Agent</div>
+                <div class="shimmer-line"></div>
+                <div class="shimmer-line"></div>
+                <div class="shimmer-line short"></div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Input Frame Layout -->
+        <div class="input-area">
+            <div class="input-wrapper">
+                <input type="text" class="chat-input" id="userInput" placeholder="Type a prompt here..." onkeydown="if(event.key === 'Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatWindow = document.getElementById('chatWindow');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const userInput = document.getElementById('userInput');
+        const geminiLoader = document.getElementById('geminiLoader');
+
+        // Handles prompt executions via Suggestion Chips
+        function fillAndSend(phrase) {
+            userInput.value = phrase;
+            sendMessage();
+        }
+
+        // Network pipeline orchestrating FastAPI backend streams
+        async function sendMessage() {
+            const queryText = userInput.value.trim();
+            if (!queryText) return;
+
+            // Clear input area immediately
+            userInput.value = '';
+
+            // Strip the initialization screen on first query entry
+            if (welcomeScreen) {
+                welcomeScreen.style.display = 'none';
+            }
+
+            // 1. Render User message bubble row
+            appendMessage('You', queryText, 'user');
+
+            // 2. Shift Loader animation directly under the stack and show it
+            chatWindow.appendChild(geminiLoader);
+            geminiLoader.style.display = 'block';
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+
+            // 3. Create a clean message bubble layout to pipe chunk streams into
+            const aiRow = appendMessage('Agent processing', '', 'ai');
+            const aiBubble = aiRow.querySelector('.message-bubble');
+
+            try {
+                // Post tracking directly to local FastAPI server mapping
+                const response = await fetch('http://127.0.0.1:8000/chat/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: queryText })
+                });
+
+                if (!response.ok) throw new Error('API Execution Error');
+
+                // Read incoming Text Stream payloads token-by-token
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                // Hide shimmer loader once response data tokens begin processing
+                let firstChunk = true;
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+
+                    if (firstChunk) {
+                        geminiLoader.style.display = 'none';
+                        firstChunk = false;
+                    }
+
+                    const token = decoder.decode(value, { stream: true });
+                    aiBubble.textContent += token;
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                }
+
+            } catch (error) {
+                console.error(error);
+                geminiLoader.style.display = 'none';
+                aiBubble.textContent = "Connection issue. Please verify FastAPI backend service is running.";
+            }
+        }
+
+        function appendMessage(sender, text, type) {
+            const row = document.createElement('div');
+            row.className = `message-row ${type}`;
+
+            const label = document.createElement('div');
+            label.className = 'sender-label';
+            label.textContent = sender;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+
+            row.appendChild(label);
+            row.appendChild(bubble);
+            chatWindow.insertBefore(row, geminiLoader);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+            return row;
+        }
+    </script>
+</body>
+</html>

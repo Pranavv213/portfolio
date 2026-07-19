@@ -1,0 +1,14 @@
+# Virtual environment
+.venv/
+venv/
+
+# Source/Build folders
+source/
+build/
+dist/
+*.egg-info/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
